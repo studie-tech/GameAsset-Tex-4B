@@ -272,7 +272,7 @@
       "outputs": [],
       "properties": {},
       "widgets_values": [
-        "GameAsset-Tex-4B (Apache-2.0) Quick Tips:\n- 12 GB GPUs (RTX 3060/4070): set UNETLoader weight_dtype to fp8_e4m3fn and keep tiled_decode=true.\n- 16-24 GB+ GPUs (RTX 3090/4080/4090/5090): default (BF16) or fp8_e4m3fn both work cleanly.\n- Use a transparent PNG in LoadImage (mask_polarity=background). If you connect BiRefNet, switch mask_polarity to foreground.\n- Both PEFT (adapter_model.safetensors) and ComfyUI (gameasset_tex_4b_lora_comfy.safetensors) LoRAs work automatically.\n- Repo: https://github.com/studie-tech/GameAsset-Tex-4B"
+        "GameAsset-Tex-4B (Apache-2.0) Quick Tips:\n- 12 GB GPUs (RTX 3060/4070): set UNETLoader weight_dtype to fp8_e4m3fn (8.29 GB peak VRAM) and keep tiled_decode=true.\n- 16+ GB GPUs (RTX 3090/A6000/4080/4090/5090): leave weight_dtype on default BF16 (11.90 GB peak VRAM, 20-40% faster in stock ComfyUI).\n- Use a transparent PNG in LoadImage (mask_polarity=background). If you connect BiRefNet, switch mask_polarity to foreground.\n- Both PEFT (adapter_model.safetensors) and ComfyUI (gameasset_tex_4b_lora_comfy.safetensors) LoRAs work automatically.\n- Weights: https://huggingface.co/GameAsset-dev/GameAsset-Tex-4B | Code: https://github.com/studie-tech/GameAsset-Tex-4B"
       ]
     }
   ],

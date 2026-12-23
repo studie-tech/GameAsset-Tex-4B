@@ -31,7 +31,7 @@ Place the Apache-2.0 base models in ComfyUI:
 - `flux-2-klein-base-4b.safetensors` -> `ComfyUI/models/diffusion_models/`
 - `flux2-vae.safetensors` -> `ComfyUI/models/vae/`
 
-Place the GameAsset-Tex-4B weights (Hugging Face link will be added once published):
+Place the GameAsset-Tex-4B weights from [GameAsset-dev/GameAsset-Tex-4B on Hugging Face](https://huggingface.co/GameAsset-dev/GameAsset-Tex-4B):
 - `gameasset_tex_4b_lora_comfy.safetensors` (or `adapter_model.safetensors`) -> `ComfyUI/models/loras/`
 - `gameasset_tex_4b_decoder.pt` (1536px CC0 foreground VAE decoder) -> `ComfyUI/models/ultratex/`
 - `empty_pos_4b.pt` (precomputed empty `Qwen3-4B` conditioning, saves ~8 GB VRAM) -> `ComfyUI/models/ultratex/`
