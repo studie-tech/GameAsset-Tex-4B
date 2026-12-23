@@ -4,7 +4,7 @@ Apache-2.0 multi-view 3D mesh texturing weights, ComfyUI integration, Blackwell 
 
 Built for [GameAsset.dev](https://www.gameasset.dev) and used in production to generate 2K textured 3D game assets for [TheNinja-RPG](https://www.theninja-rpg.com).
 
-![GameAsset-Tex-4B CC0 holdout examples](assets/showcase_grid.jpg)
+![Input Reference vs Official UltraTex 9B vs GameAsset-Tex-4B comparison on CC0 meshes](assets/showcase_grid.jpg)
 
 ## Why this exists
 
@@ -38,7 +38,7 @@ See [`docs/benchmarks.md`](docs/benchmarks.md) for full timings and negative res
 
 ```text
 assets/
-  showcase_grid.jpg               CC0-1.0 holdout outputs (input, front, side, back, back-top 45 deg)
+  showcase_grid.jpg               CC0-1.0 front-view comparison (input, official 9B, GameAsset-Tex-4B)
 comfyui/
   ultratex_4b_compat.py           Patch to allow hidden_size=3072 (4B) in ComfyUI-UltraTex
   gameasset_tex_4b_workflow.json  Ready-to-load ComfyUI workflow
