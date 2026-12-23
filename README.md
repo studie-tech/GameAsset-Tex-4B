@@ -16,7 +16,7 @@ This repository is a drop-in ComfyUI custom node pack. You do not need to edit a
 
 ### 1. Install custom nodes
 
-Clone into `ComfyUI/custom_nodes/` alongside [`ComfyUI-UltraTex`](https://github.com/yiboz2001/UltraTex):
+Clone into `ComfyUI/custom_nodes/` alongside [`UltraTex-ComfyUI-nodes`](https://github.com/Mstafa-awad/UltraTex-ComfyUI-nodes):
 
 ```bash
 cd ComfyUI/custom_nodes
@@ -42,13 +42,31 @@ Open [`comfyui/gameasset_tex_4b_workflow.json`](comfyui/gameasset_tex_4b_workflo
 
 ### GPU and VRAM guide
 
+Measured in stock ComfyUI (`1536px`, 10 views -> `2048x2048` `sharp_anchor_v2` bake, `empty_pos_4b.pt`):
+- `fp8_e4m3fn` peaks at **8.29 GB VRAM** (use on 12 GB GPUs).
+- `default` (BF16) peaks at **11.90 GB VRAM** and runs 20 to 40% faster in stock ComfyUI (use on 16+ GB GPUs).
+
 | GPU class | Recommended ComfyUI `UNETLoader` dtype | Settings | Notes |
 | --- | --- | --- | --- |
-| 12 GB (RTX 3060, 4070, 5070) | `fp8_e4m3fn` | `empty_pos_4b.pt` + `tiled_decode=true` | Skips Qwen3-4B (~8 GB saved); fits comfortably in 12 GB |
-| 16 - 24 GB (RTX 3090, 4080, 4090, 5080, 5090) | `default` (BF16) or `fp8_e4m3fn` | `empty_pos_4b.pt`, `view_res=1536`, `atlas=2048` | Full native 1536px multi-view quality |
-| Ada / Hopper / Blackwell servers (RTX 40/50, H100, GB10) | Optional Triton FP8-TW kernels | `kernels/blackwell_fp8_sagesla.py` | Optional custom inference speedup (`3.68 GB` FP8 cache) |
+| 12 GB (RTX 3060, 4070, 5070) | `fp8_e4m3fn` | `empty_pos_4b.pt` + `tiled_decode=true` | 8.29 GB peak VRAM; skips Qwen3-4B (~8 GB saved) |
+| 16 - 24+ GB (RTX 3090, A6000, 4080, 4090, 5080, 5090, A100) | `default` (BF16) | `empty_pos_4b.pt`, `view_res=1536`, `atlas=2048` | 11.90 GB peak VRAM; faster than `fp8_e4m3fn` in stock ComfyUI |
+| Custom servers (SM89+ Ada / Hopper / Blackwell) | Optional Triton FP8-TW kernels | `kernels/blackwell_fp8_sagesla.py` | Native FP8 Tensor Core `torch._scaled_mm` (`3.68 GB` DiT cache) |
 
 If you prefer loading `Qwen3-4B` via `CLIPLoader` instead of `empty_pos_4b.pt`, insert the included `GameAssetTex4BCompatPatch` node between `UNETLoader` and `UTXGenerateTextureViewsV23`.
+
+## Cross-GPU benchmarks (standard ComfyUI + optional kernels)
+
+Measured on the exact same `Crimson Kitsune Shinobi` 45k-triangle mesh (`seed=42`, `1536px` 10 views -> `2048x2048` `sharp_anchor_v2` UV bake, `empty_pos_4b.pt`, fresh clone of this repository):
+
+| GPU | Architecture | Runtime | View Gen | 2K Bake | Total | Peak VRAM |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| NVIDIA RTX A6000 | Ampere (SM 8.6) | Stock ComfyUI (BF16) | 86.2 s | 16.1 s | 102.3 s | 11.90 GB |
+| NVIDIA RTX A6000 | Ampere (SM 8.6) | Stock ComfyUI (`fp8_e4m3fn`) | 122.9 s | 18.2 s | 141.1 s | 8.29 GB |
+| NVIDIA RTX 6000 Ada | Ada (SM 8.9) | Stock ComfyUI (BF16) | 71.1 s | 7.7 s | 78.7 s | 11.90 GB |
+| NVIDIA RTX 6000 Ada | Ada (SM 8.9) | Stock ComfyUI (`fp8_e4m3fn`) | 85.4 s | 8.8 s | 94.2 s | 8.29 GB |
+| NVIDIA A100-SXM4-80GB | Ampere (SM 8.0) | Stock ComfyUI (BF16) | 44.8 s | 5.8 s | 50.6 s | 11.90 GB |
+| NVIDIA A100-SXM4-80GB | Ampere (SM 8.0) | Stock ComfyUI (`fp8_e4m3fn`) | 63.1 s | 6.7 s | 69.8 s | 8.29 GB |
+| NVIDIA GB10 (DGX Spark) | Blackwell (SM 12.1) | Optional Triton FP8-TW + SageSLA | 39.9 s | 4.4 s | 44.3 s | ~13.8 GB (full pipeline) |
 
 ## Why this exists
 
@@ -63,7 +81,7 @@ GameAsset-Tex-4B is trained from scratch on permissive components only:
 
 No 9B weights, 9B distillation, or non-commercial checkpoints were used.
 
-## Performance summary (NVIDIA GB10)
+## 9B vs. 4B comparison summary (NVIDIA GB10)
 
 Native `1536px` multi-view generation (10 views) baked into a `2048x2048` UV atlas, compared against an optimized 9B NVFP4 baseline on the same 8-asset benchmark:
 

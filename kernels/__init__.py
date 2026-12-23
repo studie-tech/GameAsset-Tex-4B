@@ -1,6 +1,6 @@
-"""GameAsset-Tex-4B Blackwell FP8-TW and Reference-Guaranteed SageSLA Triton kernels."""
+"""GameAsset-Tex-4B FP8-TW and Reference-Guaranteed SageSLA Triton kernels (SM89+ Ada/Hopper/Blackwell)."""
 from .blackwell_fp8_sagesla import (
-    Flux2FP8Linear,
+    FastFP8Linear,
     FusedFP8MLP,
     make_ref_range_sla_override,
     make_zero_copy_double_fp8,
@@ -9,7 +9,7 @@ from .blackwell_fp8_sagesla import (
 )
 
 __all__ = [
-    "Flux2FP8Linear",
+    "FastFP8Linear",
     "FusedFP8MLP",
     "make_ref_range_sla_override",
     "make_zero_copy_double_fp8",

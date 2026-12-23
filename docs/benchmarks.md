@@ -1,5 +1,25 @@
 # Benchmarks and Ablations
 
+## Cross-GPU standard ComfyUI benchmarks
+
+Measured on fresh Linux instances cloning `ComfyUI`, `UltraTex-ComfyUI-nodes`, and this repository (`torch 2.14.1+cu126`, PyTorch standard backend, zero custom Triton kernels) on the `Crimson Kitsune Shinobi` 45k-triangle mesh (`seed=42`, `1536px` 10 views, 20 steps Pass 1 / 6 steps Pass 2, `topk=0.20`, `2048x2048` `sharp_anchor_v2` bake, `empty_pos_4b.pt`):
+
+| GPU | Architecture | ComfyUI `UNETLoader` dtype | View Gen | 2K UV Bake | Total | Peak VRAM |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| NVIDIA RTX A6000 (48 GB) | Ampere (SM 8.6) | `default` (BF16) | 86.2 s | 16.1 s | 102.3 s | 11.90 GB |
+| NVIDIA RTX A6000 (48 GB) | Ampere (SM 8.6) | `fp8_e4m3fn` | 122.9 s | 18.2 s | 141.1 s | 8.29 GB |
+| NVIDIA RTX 6000 Ada (48 GB) | Ada (SM 8.9) | `default` (BF16) | 71.1 s | 7.7 s | 78.7 s | 11.90 GB |
+| NVIDIA RTX 6000 Ada (48 GB) | Ada (SM 8.9) | `fp8_e4m3fn` | 85.4 s | 8.8 s | 94.2 s | 8.29 GB |
+| NVIDIA A100-SXM4-80GB | Ampere (SM 8.0) | `default` (BF16) | 44.8 s | 5.8 s | 50.6 s | 11.90 GB |
+| NVIDIA A100-SXM4-80GB | Ampere (SM 8.0) | `fp8_e4m3fn` | 63.1 s | 6.7 s | 69.8 s | 8.29 GB |
+| NVIDIA GB10 (128 GB) | Blackwell (SM 12.1) | Optional Triton FP8-TW + SageSLA | 39.9 s | 4.4 s | 44.3 s | ~13.8 GB (full pipeline RAM) |
+
+Notes:
+- In stock ComfyUI, `fp8_e4m3fn` cuts peak VRAM from `11.90 GB` to `8.29 GB` (letting 12 GB GPUs run without OOM), while `default` (BF16) runs 20 to 40% faster on 16+ GB cards because it avoids on-the-fly weight dequantization.
+- All runs above used `tiled_decode=false`. Enabling `tiled_decode=true` further reduces VAE peak memory on tight 12 GB cards.
+
+## 9B vs. 4B measurements on NVIDIA GB10
+
 All measurements below were collected on NVIDIA GB10 (Blackwell, 128 GB unified memory) running native `1536px` multi-view generation (6 primary views + 4 oblique fill views, 20 steps Pass 1 / 6 steps Pass 2, `taylor_p1=3`, `taylor_p2=2`, `topk=0.20`) followed by `2048x2048` `sharp_anchor_v2` UV baking.
 
 ## Per-asset view generation times
