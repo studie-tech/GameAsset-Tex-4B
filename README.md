@@ -2,7 +2,7 @@
 
 Apache-2.0 multi-view 3D mesh texturing weights, ComfyUI integration, Blackwell FP8/SageSLA Triton kernels, and DDP training scripts built on [`FLUX.2-klein-base-4B`](https://huggingface.co/black-forest-labs/FLUX.2-klein-base-4B) and CC0-1.0 [`G-buffer-TexVerse`](https://huggingface.co/datasets/YiboZhang2001/G-buffer-TexVerse).
 
-Built for [GameAsset.dev](https://www.gameasset.dev) and used in production to generate 2K textured 3D game assets for [TheNinja-RPG](https://www.theninja-rpg.com).
+Developed by [GameAsset.dev](https://www.gameasset.dev) (Studie-Tech ApS). We use this and similar models to create 3D game assets for our game [TheNinja-RPG](https://www.theninja-rpg.com).
 
 ![Input Reference vs Official UltraTex 9B vs GameAsset-Tex-4B comparison on CC0 meshes](assets/showcase_grid.jpg)
 
@@ -76,9 +76,9 @@ python3 scripts/convert_peft_to_comfy.py \
   --out gameasset_tex_4b_lora_comfy.safetensors
 ```
 
-## Hosted service & production usage
+## Hosted service
 
-If you do not want to run local GPUs, the full image-to-3D pipeline (mesh generation, UV unwrap, 2K texturing with GameAsset-Tex-4B, auto-rigging, animation, and sound effects) is hosted at [www.gameasset.dev](https://www.gameasset.dev). We run the same pipeline to build 3D assets for our browser RPG, [www.theninja-rpg.com](https://www.theninja-rpg.com).
+If you do not want to run local GPUs, we host a full image-to-3D pipeline (mesh generation, UV unwrap, 2K texturing, auto-rigging, animation, and sound effects) at [www.gameasset.dev](https://www.gameasset.dev). We also use this and similar models to build 3D assets for our browser RPG, [www.theninja-rpg.com](https://www.theninja-rpg.com).
 
 ## License and attribution
 

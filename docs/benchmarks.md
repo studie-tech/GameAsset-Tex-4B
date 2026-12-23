@@ -17,9 +17,9 @@ All measurements below were collected on NVIDIA GB10 (Blackwell, 128 GB unified 
 
 On high-foreground-token meshes (characters with backpacks, weapons, and layered armor), DiT compute dominates and 4B runs 18 to 25 seconds faster than 9B. On smaller foreground meshes, fixed VAE decode and baking costs dominate and runtimes are similar.
 
-## End-to-end production timing (3-node fleet verification)
+## End-to-end pipeline timing (3-node GB10 benchmark)
 
-Measured on the live [GameAsset.dev](https://www.gameasset.dev) worker pipeline (single input image -> 3D shape -> mesh cleanup/UVs -> GameAsset-Tex-4B 2K texture -> validation -> Blender preview):
+Measured across three NVIDIA GB10 worker nodes running a full image-to-3D pipeline (single input image -> 3D shape -> mesh cleanup/UVs -> GameAsset-Tex-4B 2K texture -> validation -> Blender preview):
 
 - Node A: `77.0 s` (`shape=15.6s`, `geometry=4.9s`, `texture=55.2s`, `validate=0.9s`, `preview=1.0s`)
 - Node B: `76.3 s` (`shape=15.6s`, `geometry=4.9s`, `texture=54.3s`, `validate=0.8s`, `preview=1.2s`)
