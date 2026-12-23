@@ -1,78 +1,164 @@
 {
-  "last_node_id": 7,
-  "last_link_id": 7,
+  "last_node_id": 13,
+  "last_link_id": 13,
   "nodes": [
     {
       "id": 1,
-      "type": "UNETLoader",
-      "pos": [
-        80,
-        120
+      "type": "UTXLoadMeshV2",
+      "pos": [40, 80],
+      "size": [320, 150],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        { "name": "mesh", "type": "MESH", "links": [1] },
+        { "name": "details", "type": "STRING", "links": null }
       ],
+      "properties": { "Node name for S&R": "UTXLoadMeshV2" },
+      "widgets_values": [
+        "(enter a custom path)",
+        "path/to/your_mesh.glb",
+        false,
+        ""
+      ]
+    },
+    {
+      "id": 2,
+      "type": "UTXUnwrapMeshUVV25",
+      "pos": [400, 80],
+      "size": [280, 110],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        { "name": "mesh", "type": "MESH", "link": 1 }
+      ],
+      "outputs": [
+        { "name": "uv_mesh", "type": "MESH", "links": [2] }
+      ],
+      "properties": { "Node name for S&R": "UTXUnwrapMeshUVV25" },
+      "widgets_values": [2048, "comfy_gpu", 4]
+    },
+    {
+      "id": 3,
+      "type": "LoadImage",
+      "pos": [40, 280],
+      "size": [320, 310],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        { "name": "IMAGE", "type": "IMAGE", "links": [3] },
+        { "name": "MASK", "type": "MASK", "links": [4] }
+      ],
+      "properties": { "Node name for S&R": "LoadImage" },
+      "widgets_values": ["reference.png", "image"]
+    },
+    {
+      "id": 4,
+      "type": "UNETLoader",
+      "pos": [400, 260],
+      "size": [340, 82],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        { "name": "MODEL", "type": "MODEL", "links": [5] }
+      ],
+      "properties": { "Node name for S&R": "UNETLoader" },
       "widgets_values": [
         "flux-2-klein-base-4b.safetensors",
         "default"
       ]
     },
     {
-      "id": 2,
-      "type": "VAELoader",
-      "pos": [
-        80,
-        260
-      ],
-      "widgets_values": [
-        "flux2-vae.safetensors"
-      ]
-    },
-    {
-      "id": 3,
-      "type": "CLIPLoader",
-      "pos": [
-        80,
-        380
-      ],
-      "widgets_values": [
-        "qwen_3_4b.safetensors",
-        "flux2"
-      ]
-    },
-    {
-      "id": 4,
-      "type": "CLIPTextEncode",
-      "pos": [
-        380,
-        380
-      ],
-      "widgets_values": [
-        ""
-      ]
-    },
-    {
       "id": 5,
-      "type": "UltraTexPrepareTexture",
-      "pos": [
-        380,
-        100
+      "type": "VAELoader",
+      "pos": [400, 380],
+      "size": [340, 58],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        { "name": "VAE", "type": "VAE", "links": [6] }
       ],
-      "widgets_values": [
-        "front",
-        "foreground",
-        "auto_smooth",
-        2048,
-        "native_mesh_fit",
-        2,
-        8,
-        1
-      ]
+      "properties": { "Node name for S&R": "VAELoader" },
+      "widgets_values": ["flux2-vae.safetensors"]
     },
     {
       "id": 6,
-      "type": "UltraTexGenerateTextureViews",
-      "pos": [
-        720,
-        100
+      "type": "GameAssetTex4BEmptyConditioning",
+      "pos": [400, 480],
+      "size": [340, 66],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        { "name": "positive", "type": "CONDITIONING", "links": [7] }
       ],
+      "properties": { "Node name for S&R": "GameAssetTex4BEmptyConditioning" },
+      "widgets_values": ["empty_pos_4b.pt"]
+    },
+    {
+      "id": 7,
+      "type": "UTXPrepareTextureV25",
+      "pos": [790, 80],
+      "size": [340, 290],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        { "name": "mesh", "type": "MESH", "link": 2 },
+        { "name": "reference", "type": "IMAGE", "link": 3 },
+        { "name": "mask", "type": "MASK", "link": 4 },
+        { "name": "runtime", "type": "UTX_RUNTIME_POLICY", "link": null }
+      ],
+      "outputs": [
+        { "name": "prepared_source", "type": "UTX_PREPARED_SOURCE_V23", "links": [8] },
+        { "name": "prepared_mesh", "type": "MESH", "links": null },
+        { "name": "normal_views_512", "type": "IMAGE", "links": null },
+        { "name": "aligned_reference_512", "type": "IMAGE", "links": null },
+        { "name": "aligned_mask_512", "type": "MASK", "links": null }
+      ],
+      "properties": { "Node name for S&R": "UTXPrepareTextureV25" },
+      "widgets_values": [
+        "front",
+        "background",
+        "auto_smooth",
+        2048,
+        "native_mesh_fit",
+        2.0,
+        8,
+        1.0
+      ]
+    },
+    {
+      "id": 8,
+      "type": "UTXGenerateTextureViewsV23",
+      "pos": [1190, 80],
+      "size": [380, 490],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        { "name": "source", "type": "UTX_PREPARED_SOURCE_V23", "link": 8 },
+        { "name": "model", "type": "MODEL", "link": 5 },
+        { "name": "vae", "type": "VAE", "link": 6 },
+        { "name": "positive", "type": "CONDITIONING", "link": 7 },
+        { "name": "negative", "type": "CONDITIONING", "link": null }
+      ],
+      "outputs": [
+        { "name": "UTX_VIEW_COLLECTION", "type": "UTX_VIEW_COLLECTION", "links": [9] },
+        { "name": "all_views_512", "type": "IMAGE", "links": null },
+        { "name": "contact_sheet", "type": "IMAGE", "links": [10] },
+        { "name": "generation_setup_to_bake", "type": "UTX_TEXTURE_SETUP", "links": [11] }
+      ],
+      "properties": { "Node name for S&R": "UTXGenerateTextureViewsV23" },
       "widgets_values": [
         "gameasset_tex_4b_lora_comfy.safetensors",
         1.0,
@@ -81,31 +167,137 @@
         1536,
         10,
         42,
+        "fixed",
         20,
-        4,
-        1,
+        4.0,
+        1.0,
         0.2,
         "guided",
         0.55,
         6,
-        false
+        true
       ]
     },
     {
-      "id": 7,
-      "type": "UltraTexFastBake",
-      "pos": [
-        1080,
-        100
+      "id": 9,
+      "type": "UTXFastSurfaceTextureBaker",
+      "pos": [1630, 80],
+      "size": [330, 230],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        { "name": "albedo_setup", "type": "UTX_TEXTURE_SETUP", "link": 11 },
+        { "name": "albedo_views", "type": "UTX_VIEW_COLLECTION", "link": 9 },
+        { "name": "mr_setup", "type": "UTX_TEXTURE_SETUP", "link": null },
+        { "name": "mr_views", "type": "UTX_VIEW_COLLECTION", "link": null }
       ],
+      "outputs": [
+        { "name": "mesh", "type": "MESH", "links": [12] },
+        { "name": "glb", "type": "FILE_3D_GLB", "links": null },
+        { "name": "base_color", "type": "IMAGE", "links": [13] },
+        { "name": "roughness", "type": "IMAGE", "links": null },
+        { "name": "metallic", "type": "IMAGE", "links": null },
+        { "name": "observed_coverage", "type": "MASK", "links": null },
+        { "name": "report", "type": "STRING", "links": null }
+      ],
+      "properties": { "Node name for S&R": "UTXFastSurfaceTextureBaker" },
       "widgets_values": [
         2048,
         "surface_fill",
         "sharp_anchor_v2",
         "auto"
       ]
+    },
+    {
+      "id": 10,
+      "type": "SaveGLB",
+      "pos": [2020, 80],
+      "size": [260, 82],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "mesh",
+          "type": "MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D",
+          "link": 12
+        }
+      ],
+      "outputs": [],
+      "properties": { "Node name for S&R": "SaveGLB" },
+      "widgets_values": ["gameasset_tex_4b/textured", ""]
+    },
+    {
+      "id": 11,
+      "type": "PreviewImage",
+      "pos": [1630, 360],
+      "size": [330, 260],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        { "name": "images", "type": "IMAGE", "link": 10 }
+      ],
+      "outputs": [
+        { "name": "images", "type": "IMAGE", "links": null }
+      ],
+      "properties": { "Node name for S&R": "PreviewImage" }
+    },
+    {
+      "id": 12,
+      "type": "PreviewImage",
+      "pos": [2020, 220],
+      "size": [330, 260],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        { "name": "images", "type": "IMAGE", "link": 13 }
+      ],
+      "outputs": [
+        { "name": "images", "type": "IMAGE", "links": null }
+      ],
+      "properties": { "Node name for S&R": "PreviewImage" }
+    },
+    {
+      "id": 13,
+      "type": "Note",
+      "pos": [40, 620],
+      "size": [700, 140],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {},
+      "widgets_values": [
+        "GameAsset-Tex-4B (Apache-2.0) Quick Tips:\n- 12 GB GPUs (RTX 3060/4070): set UNETLoader weight_dtype to fp8_e4m3fn and keep tiled_decode=true.\n- 16-24 GB+ GPUs (RTX 3090/4080/4090/5090): default (BF16) or fp8_e4m3fn both work cleanly.\n- Use a transparent PNG in LoadImage (mask_polarity=background). If you connect BiRefNet, switch mask_polarity to foreground.\n- Both PEFT (adapter_model.safetensors) and ComfyUI (gameasset_tex_4b_lora_comfy.safetensors) LoRAs work automatically.\n- Repo: https://github.com/studie-tech/GameAsset-Tex-4B"
+      ]
     }
   ],
-  "links": [],
-  "notes": "Requires ultratex_4b_compat.py patch for hidden_size=3072. Optionally replace nodes 3-4 with precomputed empty_pos_4b.pt to save 8 GB VRAM. Repo: https://github.com/studie-tech/GameAsset-Tex-4B"
+  "links": [
+    [1, 1, 0, 2, 0, "MESH"],
+    [2, 2, 0, 7, 0, "MESH"],
+    [3, 3, 0, 7, 1, "IMAGE"],
+    [4, 3, 1, 7, 2, "MASK"],
+    [5, 4, 0, 8, 1, "MODEL"],
+    [6, 5, 0, 8, 2, "VAE"],
+    [7, 6, 0, 8, 3, "CONDITIONING"],
+    [8, 7, 0, 8, 0, "UTX_PREPARED_SOURCE_V23"],
+    [9, 8, 0, 9, 1, "UTX_VIEW_COLLECTION"],
+    [10, 8, 2, 11, 0, "IMAGE"],
+    [11, 8, 3, 9, 0, "UTX_TEXTURE_SETUP"],
+    [12, 9, 0, 10, 0, "MESH"],
+    [13, 9, 2, 12, 0, "IMAGE"]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "gameasset_tex_4b": {
+      "version": "1.0.0",
+      "repo": "https://github.com/studie-tech/GameAsset-Tex-4B"
+    }
+  },
+  "version": 0.4
 }

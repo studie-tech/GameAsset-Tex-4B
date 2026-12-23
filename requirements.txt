@@ -1,0 +1,2 @@
+# Core ComfyUI nodes require no extra dependencies beyond ComfyUI + ComfyUI-UltraTex.
+# Training and conversion scripts require: torch, safetensors, peft, einops, opencv-python, lpips

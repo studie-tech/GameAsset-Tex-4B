@@ -1,12 +1,54 @@
 # GameAsset-Tex-4B
 
-Apache-2.0 multi-view 3D mesh texturing weights, ComfyUI integration, Blackwell FP8/SageSLA Triton kernels, and DDP training scripts built on [`FLUX.2-klein-base-4B`](https://huggingface.co/black-forest-labs/FLUX.2-klein-base-4B) and CC0-1.0 [`G-buffer-TexVerse`](https://huggingface.co/datasets/YiboZhang2001/G-buffer-TexVerse).
+Apache-2.0 2K 3D mesh texturing weights, drop-in ComfyUI custom node and workflow, optional FP8/SageSLA Triton kernels, and DDP training scripts built on [`FLUX.2-klein-base-4B`](https://huggingface.co/black-forest-labs/FLUX.2-klein-base-4B) and CC0-1.0 [`G-buffer-TexVerse`](https://huggingface.co/datasets/YiboZhang2001/G-buffer-TexVerse).
+
+Runs locally in standard ComfyUI on **any 12+ GB NVIDIA GPU (RTX 30, 40, and 50 series)**. No Blackwell GPU or custom kernels required.
 
 Developed by [GameAsset.dev](https://www.gameasset.dev) (Studie-Tech ApS). We use this and similar models to create 3D game assets for our game [TheNinja-RPG](https://www.theninja-rpg.com).
 
 ![Input Reference vs Official UltraTex 9B vs GameAsset-Tex-4B on six original game assets](assets/showcase_grid.jpg)
 
 *Identical 45k-triangle base meshes, seed `42`, `1536px` multi-view generation -> `2048x2048` `sharp_anchor_v2` bake, rendered under identical sRGB lighting. Bottom-right badges show NVIDIA GB10 view-generation time.*
+
+## Quickstart (ComfyUI, RTX 30 / 40 / 50 series)
+
+This repository is a drop-in ComfyUI custom node pack. You do not need to edit any Python files or download `Qwen3-4B`.
+
+### 1. Install custom nodes
+
+Clone into `ComfyUI/custom_nodes/` alongside [`ComfyUI-UltraTex`](https://github.com/yiboz2001/UltraTex):
+
+```bash
+cd ComfyUI/custom_nodes
+git clone https://github.com/studie-tech/GameAsset-Tex-4B
+```
+
+Restart ComfyUI. The pack automatically enables `FLUX.2-klein-base-4B` (`hidden_size=3072`) in `ComfyUI-UltraTex`, accepts both PEFT and ComfyUI LoRA files, and registers `GameAssetTex4BEmptyConditioning`.
+
+### 2. Download models
+
+Place the Apache-2.0 base models in ComfyUI:
+- `flux-2-klein-base-4b.safetensors` -> `ComfyUI/models/diffusion_models/`
+- `flux2-vae.safetensors` -> `ComfyUI/models/vae/`
+
+Place the GameAsset-Tex-4B weights (Hugging Face link will be added once published):
+- `gameasset_tex_4b_lora_comfy.safetensors` (or `adapter_model.safetensors`) -> `ComfyUI/models/loras/`
+- `gameasset_tex_4b_decoder.pt` (1536px CC0 foreground VAE decoder) -> `ComfyUI/models/ultratex/`
+- `empty_pos_4b.pt` (precomputed empty `Qwen3-4B` conditioning, saves ~8 GB VRAM) -> `ComfyUI/models/ultratex/`
+
+### 3. Drag and drop the workflow
+
+Open [`comfyui/gameasset_tex_4b_workflow.json`](comfyui/gameasset_tex_4b_workflow.json) in ComfyUI, point `UTXLoadMeshV2` to your `.glb`/`.obj`/`.fbx` mesh, load a transparent PNG in `LoadImage`, and run.
+
+### GPU and VRAM guide
+
+| GPU class | Recommended ComfyUI `UNETLoader` dtype | Settings | Notes |
+| --- | --- | --- | --- |
+| 12 GB (RTX 3060, 4070, 5070) | `fp8_e4m3fn` | `empty_pos_4b.pt` + `tiled_decode=true` | Skips Qwen3-4B (~8 GB saved); fits comfortably in 12 GB |
+| 16 - 24 GB (RTX 3090, 4080, 4090, 5080, 5090) | `default` (BF16) or `fp8_e4m3fn` | `empty_pos_4b.pt`, `view_res=1536`, `atlas=2048` | Full native 1536px multi-view quality |
+| Ada / Hopper / Blackwell servers (RTX 40/50, H100, GB10) | Optional Triton FP8-TW kernels | `kernels/blackwell_fp8_sagesla.py` | Optional custom inference speedup (`3.68 GB` FP8 cache) |
+
+If you prefer loading `Qwen3-4B` via `CLIPLoader` instead of `empty_pos_4b.pt`, insert the included `GameAssetTex4BCompatPatch` node between `UNETLoader` and `UTXGenerateTextureViewsV23`.
 
 ## Why this exists
 
@@ -21,7 +63,7 @@ GameAsset-Tex-4B is trained from scratch on permissive components only:
 
 No 9B weights, 9B distillation, or non-commercial checkpoints were used.
 
-## Performance summary (NVIDIA GB10 Blackwell)
+## Performance summary (NVIDIA GB10)
 
 Native `1536px` multi-view generation (10 views) baked into a `2048x2048` UV atlas, compared against an optimized 9B NVFP4 baseline on the same 8-asset benchmark:
 
@@ -34,18 +76,21 @@ Native `1536px` multi-view generation (10 views) baked into a `2048x2048` UV atl
 | End-to-end 3D job (shape + mesh + 2K texture + preview) | ~95 s | 76.3 - 77.0 s |
 | Resident pipeline RAM | ~26 GB (with Qwen3-8B) | ~13.8 GB |
 
-See [`docs/benchmarks.md`](docs/benchmarks.md) for full timings and negative results (including why NVFP4 degrades 4B quality and why Ref-KV is left off).
+See [`docs/benchmarks.md`](docs/benchmarks.md) for the 6-asset showcase timings, full GB10 numbers, and negative results (including why NVFP4 degrades 4B quality and why Ref-KV is left off).
 
 ## Repository layout
 
 ```text
+__init__.py                       ComfyUI custom node entrypoint (auto-patches ComfyUI-UltraTex)
+pyproject.toml                    ComfyUI custom node metadata
 assets/
   showcase_grid.jpg               6-asset front-view comparison (input, official 9B, GameAsset-Tex-4B)
 comfyui/
-  ultratex_4b_compat.py           Patch to allow hidden_size=3072 (4B) in ComfyUI-UltraTex
-  gameasset_tex_4b_workflow.json  Ready-to-load ComfyUI workflow
+  nodes.py                        GameAssetTex4BEmptyConditioning and GameAssetTex4BCompatPatch nodes
+  ultratex_4b_compat.py           Load-order-safe 4B patcher (supports PEFT and ComfyUI LoRA formats)
+  gameasset_tex_4b_workflow.json  Ready-to-load, fully wired ComfyUI workflow
 kernels/
-  blackwell_fp8_sagesla.py        FP8-TW (FP32 accum) and Reference-Guaranteed SageSLA kernels
+  blackwell_fp8_sagesla.py        Optional FP8-TW (FP32 accum) and Reference-Guaranteed SageSLA kernels (SM89+)
   triton_ops.py                   Supporting Triton ops (RMSNorm+RoPE, INT8 QK SageSLA, gated adds)
 scripts/
   convert_peft_to_comfy.py        Bit-exact PEFT -> ComfyUI LoRA converter
@@ -55,18 +100,6 @@ docs/
   training.md                     Training setup, per-angle loss weights, and CLI commands
   benchmarks.md                   GB10 timings, memory numbers, and ablation notes
 ```
-
-## Quickstart (ComfyUI)
-
-1. Place base Apache-2.0 models in ComfyUI:
-   - `flux-2-klein-base-4b.safetensors` in `ComfyUI/models/diffusion_models/`
-   - `flux2-vae.safetensors` in `ComfyUI/models/vae/`
-2. Download the GameAsset-Tex-4B weights (Hugging Face release coming next; link will be added here):
-   - `gameasset_tex_4b_lora_comfy.safetensors` (rank 256, 80 layer pairs) in `ComfyUI/models/loras/`
-   - `gameasset_tex_4b_decoder.pt` (1536px CC0 foreground decoder) in `ComfyUI/models/ultratex/`
-   - `empty_pos_4b.pt` (optional, skips loading Qwen3-4B and saves ~8 GB VRAM) in `ComfyUI/models/ultratex/`
-3. Import `comfyui/ultratex_4b_compat.py` and call `install_4b_utx_compat()` after loading `ComfyUI-UltraTex`.
-4. Open `comfyui/gameasset_tex_4b_workflow.json` (`view_res=1536`, `steps=20`, `extra_steps=6`, `topk=0.20`, `baker=sharp_anchor_v2`, `atlas=2048`).
 
 To convert a PEFT LoRA checkpoint to ComfyUI format yourself:
 

@@ -1,0 +1,14 @@
+[project]
+name = "gameasset-tex-4b"
+description = "Apache-2.0 2K 3D mesh texturing ComfyUI nodes, workflows, FP8/SageSLA kernels, and DDP trainers for FLUX.2-klein-base-4B."
+version = "1.0.0"
+license = { file = "LICENSE" }
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/studie-tech/GameAsset-Tex-4B"
+Homepage = "https://www.gameasset.dev"
+
+[tool.comfy]
+PublisherId = "studie-tech"
+DisplayName = "GameAsset-Tex-4B"
