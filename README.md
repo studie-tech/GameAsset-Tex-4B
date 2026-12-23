@@ -1,10 +1,20 @@
 # GameAsset-Tex-4B
 
+[![Hugging Face Model](https://img.shields.io/badge/%F0%9F%A4%97%20Weights-GameAsset--Tex--4B-ffd21e?style=for-the-badge)](https://huggingface.co/GameAsset-dev/GameAsset-Tex-4B)
+[![Live ZeroGPU Demo](https://img.shields.io/badge/%F0%9F%A4%97%20Live%20Demo-ZeroGPU%20Space-0f766e?style=for-the-badge)](https://huggingface.co/spaces/NanoMathias/GameAsset-Tex-4B)
+[![Interactive 3D Viewer](https://img.shields.io/badge/%F0%9F%A7%8A%203D%20Showcase-Interactive%20Viewer-2563eb?style=for-the-badge)](https://huggingface.co/spaces/GameAsset-dev/GameAsset-Tex-4B-Viewer)
+[![License: Apache 2.0 / MIT](https://img.shields.io/badge/License-Apache%202.0%20%2F%20MIT-16a34a?style=for-the-badge)](NOTICE)
+[![GameAsset.dev](https://img.shields.io/badge/Hosted%20Pipeline-GameAsset.dev-4f46e5?style=for-the-badge)](https://www.gameasset.dev)
+
 Apache-2.0 2K 3D mesh texturing weights, drop-in ComfyUI custom node and workflow, optional FP8/SageSLA Triton kernels, and DDP training scripts built on [`FLUX.2-klein-base-4B`](https://huggingface.co/black-forest-labs/FLUX.2-klein-base-4B) and CC0-1.0 [`G-buffer-TexVerse`](https://huggingface.co/datasets/YiboZhang2001/G-buffer-TexVerse).
 
 Runs locally in standard ComfyUI on **any 12+ GB NVIDIA GPU (RTX 30, 40, and 50 series)**. No Blackwell GPU or custom kernels required.
 
 Developed by [GameAsset.dev](https://www.gameasset.dev) (Studie-Tech ApS). We use this and similar models to create 3D game assets for our game [TheNinja-RPG](https://www.theninja-rpg.com).
+
+- **Try it now (free ZeroGPU Space):** https://huggingface.co/spaces/NanoMathias/GameAsset-Tex-4B
+- **Interactive 3D viewer (360-degree GLB showcase + 9B vs. 4B comparison):** https://huggingface.co/spaces/GameAsset-dev/GameAsset-Tex-4B-Viewer
+- **Model weights (Apache-2.0):** https://huggingface.co/GameAsset-dev/GameAsset-Tex-4B
 
 ![Input Reference vs Official UltraTex 9B vs GameAsset-Tex-4B on six original game assets](assets/showcase_grid.jpg)
 
