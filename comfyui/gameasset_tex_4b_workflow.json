@@ -1,0 +1,111 @@
+{
+  "last_node_id": 7,
+  "last_link_id": 7,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "UNETLoader",
+      "pos": [
+        80,
+        120
+      ],
+      "widgets_values": [
+        "flux-2-klein-base-4b.safetensors",
+        "default"
+      ]
+    },
+    {
+      "id": 2,
+      "type": "VAELoader",
+      "pos": [
+        80,
+        260
+      ],
+      "widgets_values": [
+        "flux2-vae.safetensors"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "CLIPLoader",
+      "pos": [
+        80,
+        380
+      ],
+      "widgets_values": [
+        "qwen_3_4b.safetensors",
+        "flux2"
+      ]
+    },
+    {
+      "id": 4,
+      "type": "CLIPTextEncode",
+      "pos": [
+        380,
+        380
+      ],
+      "widgets_values": [
+        ""
+      ]
+    },
+    {
+      "id": 5,
+      "type": "UltraTexPrepareTexture",
+      "pos": [
+        380,
+        100
+      ],
+      "widgets_values": [
+        "front",
+        "foreground",
+        "auto_smooth",
+        2048,
+        "native_mesh_fit",
+        2,
+        8,
+        1
+      ]
+    },
+    {
+      "id": 6,
+      "type": "UltraTexGenerateTextureViews",
+      "pos": [
+        720,
+        100
+      ],
+      "widgets_values": [
+        "gameasset_tex_4b_lora_comfy.safetensors",
+        1.0,
+        "gameasset_tex_4b_decoder.pt",
+        "albedo",
+        1536,
+        10,
+        42,
+        20,
+        4,
+        1,
+        0.2,
+        "guided",
+        0.55,
+        6,
+        false
+      ]
+    },
+    {
+      "id": 7,
+      "type": "UltraTexFastBake",
+      "pos": [
+        1080,
+        100
+      ],
+      "widgets_values": [
+        2048,
+        "surface_fill",
+        "sharp_anchor_v2",
+        "auto"
+      ]
+    }
+  ],
+  "links": [],
+  "notes": "Requires ultratex_4b_compat.py patch for hidden_size=3072. Optionally replace nodes 3-4 with precomputed empty_pos_4b.pt to save 8 GB VRAM. Repo: https://github.com/studie-tech/GameAsset-Tex-4B"
+}

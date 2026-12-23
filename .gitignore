@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.pt
+*.pth
+*.safetensors
+.env
+.env.*
+runs/
+models/
+texverse/
+.DS_Store
