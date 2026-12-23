@@ -4,7 +4,9 @@ Apache-2.0 multi-view 3D mesh texturing weights, ComfyUI integration, Blackwell 
 
 Developed by [GameAsset.dev](https://www.gameasset.dev) (Studie-Tech ApS). We use this and similar models to create 3D game assets for our game [TheNinja-RPG](https://www.theninja-rpg.com).
 
-![Input Reference vs Official UltraTex 9B vs GameAsset-Tex-4B comparison on CC0 meshes](assets/showcase_grid.jpg)
+![Input Reference vs Official UltraTex 9B vs GameAsset-Tex-4B on six original game assets](assets/showcase_grid.jpg)
+
+*Identical 45k-triangle base meshes, seed `42`, `1536px` multi-view generation -> `2048x2048` `sharp_anchor_v2` bake, rendered under identical sRGB lighting. Bottom-right badges show NVIDIA GB10 view-generation time.*
 
 ## Why this exists
 
@@ -38,7 +40,7 @@ See [`docs/benchmarks.md`](docs/benchmarks.md) for full timings and negative res
 
 ```text
 assets/
-  showcase_grid.jpg               CC0-1.0 front-view comparison (input, official 9B, GameAsset-Tex-4B)
+  showcase_grid.jpg               6-asset front-view comparison (input, official 9B, GameAsset-Tex-4B)
 comfyui/
   ultratex_4b_compat.py           Patch to allow hidden_size=3072 (4B) in ComfyUI-UltraTex
   gameasset_tex_4b_workflow.json  Ready-to-load ComfyUI workflow
